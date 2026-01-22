@@ -1,0 +1,56 @@
+.chatContainer {
+    height: 100vh;       /* Takes up full screen height */
+    width: 100%;         /* Takes up full width */
+    overflow-y: auto;    /* Scrollbar appears HERE now */
+    background-color: #212121; /* Match your background */
+}
+
+.chats {
+    max-width: 700px;
+    margin: 0 auto;      /* This centers the text block in the middle */
+    height: auto;        /* Let the box grow with the text */
+    padding-bottom: 8rem; /* Keep your bottom spacing */
+}
+
+
+.chatContainer::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chatContainer::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chatContainer::-webkit-scrollbar-thumb {
+    background-color: #555;
+    border-radius: 10px;
+}
+
+.userDiv {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.9rem;
+}
+
+
+.gptDiv {
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.userMessage {
+    background-color: #323232;
+    padding: 10px 20px;
+    border-radius: 14px;
+    margin-left: 15rem;
+    max-width: 500px;
+    width: fit-content;
+}
+
+.hljs {
+    border-radius: 14px !important;
+}
+
+pre {
+    white-space: pre-wrap;
+}
