@@ -3,15 +3,16 @@ import Chat from "./Chat.jsx";
 import { MyContext } from "./MyContext.jsx";
 import { useContext, useState, useEffect } from "react";
 import { ScaleLoader } from "react-spinners";
-// 1. Import useAuth
 import { useAuth } from "@clerk/clerk-react";
 
 function ChatWindow() {
     const {prompt, setPrompt, reply, setReply, currThreadId, setPrevChats, setNewChat} = useContext(MyContext);
     const [loading, setLoading] = useState(false);
     
-    // 2. Get the token function
     const { getToken } = useAuth();
+
+    // 1. DEFINE THE URL BASE (Localhost vs Render)
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
     const getReply = async () => {
         setLoading(true);
@@ -20,14 +21,13 @@ function ChatWindow() {
         console.log("message ", prompt, " threadId ", currThreadId);
         
         try {
-            // 3. Get the token
             const token = await getToken();
 
             const options = {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}` // 4. Attach Token
+                    "Authorization": `Bearer ${token}` 
                 },
                 body: JSON.stringify({
                     message: prompt,
@@ -35,7 +35,8 @@ function ChatWindow() {
                 })
             };
 
-            const response = await fetch("http://localhost:3000/api/chat", options);
+            // 2. UPDATED FETCH URL
+            const response = await fetch(`${API_URL}/api/chat`, options);
             const res = await response.json();
             setReply(res.reply);
         } catch(err) {

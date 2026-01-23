@@ -2,22 +2,21 @@ import "./Sidebar.css";
 import { useContext, useEffect } from "react";
 import { MyContext } from "./MyContext.jsx";
 import { v1 as uuidv1 } from "uuid";
-// 1. Import useAuth to get the token
 import { UserButton, useUser, useAuth } from "@clerk/clerk-react"; 
+import blackLogo from "./assets/blacklogo.png"; 
 
 function Sidebar() {
     const {allThreads, setAllThreads, currThreadId, setNewChat, setPrompt, setReply, setCurrThreadId, setPrevChats} = useContext(MyContext);
     const { user } = useUser(); 
-    // 2. Get the getToken function
     const { getToken } = useAuth();
+
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
     const getAllThreads = async () => {
         try {
-            // 3. Get the fresh token
             const token = await getToken();
 
-            // 4. Send it in the headers
-            const response = await fetch("http://localhost:3000/api/thread", {
+            const response = await fetch(`${API_URL}/api/thread`, {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }
@@ -33,9 +32,8 @@ function Sidebar() {
     };
 
     useEffect(() => {
-        // We only fetch if we have a user (to avoid errors on load)
         if(user) getAllThreads();
-    }, [currThreadId, user]) // Add user to dependency
+    }, [currThreadId, user]) 
 
 
     const createNewChat = () => {
@@ -49,10 +47,10 @@ function Sidebar() {
     const changeThread = async (newThreadId) => {
         setCurrThreadId(newThreadId);
         try {
-            const token = await getToken(); // Get Token
-            const response = await fetch(`http://localhost:3000/api/thread/${newThreadId}`, {
+            const token = await getToken(); 
+            const response = await fetch(`${API_URL}/api/thread/${newThreadId}`, {
                 headers: {
-                    "Authorization": `Bearer ${token}` // Send Token
+                    "Authorization": `Bearer ${token}` 
                 }
             });
             const res = await response.json();
@@ -66,11 +64,11 @@ function Sidebar() {
 
     const deleteThread = async (threadId) => {
         try {
-            const token = await getToken(); // Get Token
-            const response = await fetch(`http://localhost:3000/api/thread/${threadId}`, {
+            const token = await getToken(); 
+            const response = await fetch(`${API_URL}/api/thread/${threadId}`, {
                 method: "DELETE",
                 headers: {
-                    "Authorization": `Bearer ${token}` // Send Token
+                    "Authorization": `Bearer ${token}` 
                 }
             });
             
@@ -88,7 +86,7 @@ function Sidebar() {
     return (
         <section className="sidebar">
             <button onClick={createNewChat}>
-                <img src="src/assets/blacklogo.png" alt="gpt logo" className="logo"></img>
+                <img src={blackLogo} alt="gpt logo" className="logo"></img>
                 <span><i className="fa-solid fa-pen-to-square"></i></span>
             </button>
 
