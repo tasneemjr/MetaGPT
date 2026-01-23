@@ -1,15 +1,15 @@
 .chatContainer {
-    height: 100vh;       /* Takes up full screen height */
-    width: 100%;         /* Takes up full width */
-    overflow-y: auto;    /* Scrollbar appears HERE now */
-    background-color: #212121; /* Match your background */
+    height: 100vh;       
+    width: 100%;         
+    overflow-y: auto;    
+    background-color: #212121; 
 }
 
 .chats {
     max-width: 700px;
-    margin: 0 auto;      /* This centers the text block in the middle */
-    height: auto;        /* Let the box grow with the text */
-    padding-bottom: 8rem; /* Keep your bottom spacing */
+    margin: 0 auto;      
+    height: auto;        
+    padding-bottom: 8rem; 
 }
 
 
