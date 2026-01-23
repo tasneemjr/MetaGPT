@@ -1,17 +1,31 @@
 import "./Sidebar.css";
 import { useContext, useEffect } from "react";
 import { MyContext } from "./MyContext.jsx";
-import {v1 as uuidv1} from "uuid";
+import { v1 as uuidv1 } from "uuid";
+// 1. Import useAuth to get the token
+import { UserButton, useUser, useAuth } from "@clerk/clerk-react"; 
 
 function Sidebar() {
     const {allThreads, setAllThreads, currThreadId, setNewChat, setPrompt, setReply, setCurrThreadId, setPrevChats} = useContext(MyContext);
+    const { user } = useUser(); 
+    // 2. Get the getToken function
+    const { getToken } = useAuth();
 
     const getAllThreads = async () => {
         try {
-            const response = await fetch("http://localhost:3000/api/thread");
+            // 3. Get the fresh token
+            const token = await getToken();
+
+            // 4. Send it in the headers
+            const response = await fetch("http://localhost:3000/api/thread", {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) throw new Error("Failed to fetch");
             const res = await response.json();
             const filteredData = res.map(thread => ({threadId: thread.threadId, title: thread.title}));
-            //console.log(filteredData);
             setAllThreads(filteredData);
         } catch(err) {
             console.log(err);
@@ -19,8 +33,9 @@ function Sidebar() {
     };
 
     useEffect(() => {
-        getAllThreads();
-    }, [currThreadId])
+        // We only fetch if we have a user (to avoid errors on load)
+        if(user) getAllThreads();
+    }, [currThreadId, user]) // Add user to dependency
 
 
     const createNewChat = () => {
@@ -33,11 +48,14 @@ function Sidebar() {
 
     const changeThread = async (newThreadId) => {
         setCurrThreadId(newThreadId);
-
         try {
-            const response = await fetch(`http://localhost:3000/api/thread/${newThreadId}`);
+            const token = await getToken(); // Get Token
+            const response = await fetch(`http://localhost:3000/api/thread/${newThreadId}`, {
+                headers: {
+                    "Authorization": `Bearer ${token}` // Send Token
+                }
+            });
             const res = await response.json();
-            console.log(res);
             setPrevChats(res);
             setNewChat(false);
             setReply(null);
@@ -48,17 +66,20 @@ function Sidebar() {
 
     const deleteThread = async (threadId) => {
         try {
-            const response = await fetch(`http://localhost:3000/api/thread/${threadId}`, {method: "DELETE"});
-            const res = await response.json();
-            console.log(res);
-
-            //updated threads re-render
-            setAllThreads(prev => prev.filter(thread => thread.threadId !== threadId));
-
-            if(threadId === currThreadId) {
-                createNewChat();
+            const token = await getToken(); // Get Token
+            const response = await fetch(`http://localhost:3000/api/thread/${threadId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}` // Send Token
+                }
+            });
+            
+            if (response.ok) {
+                setAllThreads(prev => prev.filter(thread => thread.threadId !== threadId));
+                if(threadId === currThreadId) {
+                    createNewChat();
+                }
             }
-
         } catch(err) {
             console.log(err);
         }
@@ -71,7 +92,6 @@ function Sidebar() {
                 <span><i className="fa-solid fa-pen-to-square"></i></span>
             </button>
 
-
             <ul className="history">
                 {
                     allThreads?.map((thread, idx) => (
@@ -82,7 +102,7 @@ function Sidebar() {
                             {thread.title}
                             <i className="fa-solid fa-trash"
                                 onClick={(e) => {
-                                    e.stopPropagation(); //stop event bubbling
+                                    e.stopPropagation(); 
                                     deleteThread(thread.threadId);
                                 }}
                             ></i>
@@ -91,8 +111,11 @@ function Sidebar() {
                 }
             </ul>
  
-            <div className="sign">
-                <p>By Tasneem &hearts;</p>
+            <div className="sign" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px' }}>
+                <UserButton />
+                <p style={{ margin: 0, fontWeight: 'bold' }}>
+                   {user?.firstName || "User"}
+                </p>
             </div>
         </section>
     )

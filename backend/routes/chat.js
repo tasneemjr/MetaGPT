@@ -1,13 +1,18 @@
 import express from "express";
 import Thread from "../models/Thread.js";
 import getOpenAIAPIResponse from "../utils/openai.js";
+import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node'; // <--- 1. Import Clerk
 
 const router = express.Router();
 
-//test
+// 2. Apply the Gatekeeper. All routes below this line require a Login.
+router.use(ClerkExpressRequireAuth());
+
+// Test Route (Now Secured)
 router.post("/test", async(req, res) => {
     try {
         const thread = new Thread({
+            userId: req.auth.userId, // <--- Save with User ID
             threadId: "abc",
             title: "Testing New Thread2"
         });
@@ -20,11 +25,11 @@ router.post("/test", async(req, res) => {
     }
 });
 
-//Get all threads
+// Get all threads (ONLY for the logged-in user)
 router.get("/thread", async(req, res) => {
     try{
-        const threads = await Thread.find({}).sort({updatedAt: -1});
-        //descending order of updatedAt..most recent data on top
+        // 3. Find threads where userId matches the logged-in user
+        const threads = await Thread.find({ userId: req.auth.userId }).sort({updatedAt: -1});
         res.json(threads);
     } catch(err) {
         console.log(err);
@@ -32,14 +37,15 @@ router.get("/thread", async(req, res) => {
     }
 });
 
+// Get specific thread
 router.get("/thread/:threadId", async(req, res) => {
     const {threadId} = req.params;
-
     try {
-        const thread = await Thread.findOne({threadId});
+        // 4. Ensure the user owns this specific thread
+        const thread = await Thread.findOne({ threadId, userId: req.auth.userId });
 
         if(!thread){
-            res.status(404).json({error: "Thread not found"});
+            return res.status(404).json({error: "Thread not found"});
         }
 
         res.json(thread.messages);
@@ -49,14 +55,15 @@ router.get("/thread/:threadId", async(req, res) => {
     }
 });
 
+// Delete thread
 router.delete("/thread/:threadId", async (req, res) => {
     const {threadId} = req.params;
-
     try {
-        const deletedThread = await Thread.findOneAndDelete({threadId});
+        // 5. Delete only if the user owns it
+        const deletedThread = await Thread.findOneAndDelete({ threadId, userId: req.auth.userId });
 
         if(!deletedThread){
-            res.status(404).json({error: "Thread not found"});
+            return res.status(404).json({error: "Thread not found"});
         }
 
         res.status(200).json({success: "Thread deleted successfully"});
@@ -66,24 +73,28 @@ router.delete("/thread/:threadId", async (req, res) => {
     }
 });
 
+// Create/Update Chat
 router.post("/chat", async (req, res) => {
     const {threadId, message} = req.body;
+    const userId = req.auth.userId; // <--- Get the user ID from Clerk
 
     if(!threadId || !message){
-        res.status(400).json({error: "missing required fields"});
+        return res.status(400).json({error: "missing required fields"});
     }
 
     try {
-        let thread = await Thread.findOne({threadId});
+        // 6. Find thread belonging to THIS user
+        let thread = await Thread.findOne({ threadId, userId });
 
         if(!thread) {
-            //create a new thread in DB
+            // Create a new thread with the userId
             thread = new Thread({
+                userId,      // <--- Critical: Assign owner
                 threadId,
-                title: message,
+                title: message.substring(0, 50), // Optional: Use first 50 chars as title
                 messages: [{role: "user", content: message}]
             });
-        }else{
+        } else {
             thread.messages.push({role: "user", content: message});
         }
 
@@ -99,7 +110,6 @@ router.post("/chat", async (req, res) => {
         console.log(err);
         res.status(500).json({error: "something went wrong"});
     }
-
 });
 
 export default router;

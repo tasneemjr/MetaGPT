@@ -17,6 +17,10 @@ const MessageSchema = new mongoose.Schema({
 });
 
 const ThreadSchema = new mongoose.Schema({
+    userId: {          // <--- NEW: This stores the Clerk User ID
+        type: String, 
+        required: true 
+    },
     threadId: {
         type: String,
         required: true,
