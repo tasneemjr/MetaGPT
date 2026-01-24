@@ -12,7 +12,7 @@ function ChatWindow() {
     const { getToken } = useAuth();
 
     // 1. DEFINE THE URL BASE (Localhost vs Render)
-    const API_URL = "https://metagpt-backend.onrender.com";
+    const API_URL = "https://metagpt-backend-ka0s.onrender.com";
 
     const getReply = async () => {
         setLoading(true);

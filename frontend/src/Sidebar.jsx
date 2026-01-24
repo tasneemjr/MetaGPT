@@ -9,7 +9,7 @@ function Sidebar() {
     const { user } = useUser(); 
     const { getToken } = useAuth();
 
-    const API_URL = "https://metagpt-backend.onrender.com";
+    const API_URL = "https://metagpt-backend-ka0s.onrender.com";
 
     const getAllThreads = async () => {
         try {
